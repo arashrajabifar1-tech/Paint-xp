@@ -104,7 +104,7 @@ html{color-scheme:light}body{color:#000}button,input,select,textarea{color:#000}
 .win{position:relative;transition:transform .2s ease,width .15s,height .15s}
 body.rtl .win{direction:ltr}
 body.rtl .ws,body.rtl .pal,body.rtl .st{direction:rtl}
-.tb{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.tb{touch-action:none;-webkit-user-select:none;user-select:none}
 .tb.dragging{cursor:move;opacity:.95}
 .wb{pointer-events:auto}
 @media (max-width:760px){.wb:not(.x){display:none!important}}
@@ -440,6 +440,51 @@ q('#dc').onclick=e=>{q('#df').style.display='block';e.target.style.display='none
 q('#ac').onclick=()=>{CUST[ci]=cur;ci=(ci+1)%16;try{localStorage.setItem('xpc',JSON.stringify(CUST))}catch(_){}mkSw(q('#cs'),CUST,1);draw()};
 setHex(c)}
 function msg(t,m,btns){return dlg(t,m,btns||[['OK']])}
+// Image import: shared by file picker, clipboard paste and drag/drop.
+async function loadImg(file, asPaste=false){
+  if(!file || !(file.type||'').startsWith('image/')) throw new Error('Please choose a supported image file.');
+  const url=URL.createObjectURL(file);
+  try{
+    const im=await new Promise((resolve,reject)=>{
+      const image=new Image();
+      image.onload=()=>resolve(image);
+      image.onerror=()=>reject(new Error('The selected image could not be opened.'));
+      image.src=url;
+    });
+    if(!im.naturalWidth||!im.naturalHeight) throw new Error('The selected image has invalid dimensions.');
+    const imageCanvas=mk(im.naturalWidth,im.naturalHeight);
+    const imageCtx=imageCanvas.getContext('2d',{willReadFrequently:true});
+    imageCtx.drawImage(im,0,0);
+    if(asPaste||pasteMode){
+      commit();
+      clip=imageCanvas;
+      doPaste();
+      pasteMode=false;
+      stat('Image pasted — drag the selection into place, then click outside to finish.');
+    }else{
+      commit();
+      newImg(im.naturalWidth,im.naturalHeight);
+      ctx.clearRect(0,0,cv.width,cv.height);
+      ctx.drawImage(im,0,0);
+      push();
+      dirty=false;
+      name=(file.name||'untitled').replace(/[\\/]/g,'_');
+      title();
+      addRecent(name);
+      stat('Image opened: '+name);
+    }
+    return true;
+  }finally{URL.revokeObjectURL(url)}
+}
+$('#fi').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  try{
+    if(pasteMode){await loadImg(file,true);return}
+    await guard(()=>loadImg(file,false));
+  }catch(err){msg('Open Picture Failed',String(err&&err.message||err),[['OK']])}
+});
 const MT={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff'},EX={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/bmp':'bmp','bmp256':'bmp','bmp16':'bmp','bmp1':'bmp','image/tiff':'tif'};
 function bmp(){const w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h).data,rs=(w*3+3)&~3,n=54+rs*h,b=new DataView(new ArrayBuffer(n));b.setUint8(0,66);b.setUint8(1,77);b.setUint32(2,n,true);b.setUint32(10,54,true);b.setUint32(14,40,true);b.setInt32(18,w,true);b.setInt32(22,h,true);b.setUint16(26,1,true);b.setUint16(28,24,true);b.setUint32(34,rs*h,true);b.setUint32(38,2835,true);b.setUint32(42,2835,true);
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,a=d[i+3]/255,o=54+(h-1-y)*rs+x*3;for(let c=0;c<3;c++)b.setUint8(o+c,Math.round(d[i+2-c]*a+255*(1-a)))}return new Blob([b.buffer],{type:'image/bmp'})}
@@ -586,8 +631,8 @@ document.addEventListener('keydown',e=>{if(e.key==='F7'){$('#lp').style.display=
 refreshLayersUI();
 // v0.7: title-bar drag, min/max
 (function(){const win=$('.win'),tb=$('.tb');let dragW=null,prevRect=null,maximized=false,minimized=false;
-tb.onpointerdown=e=>{if(e.target.closest('.wb')||e.pointerType==='touch')return;e.preventDefault();try{tb.setPointerCapture(e.pointerId)}catch(_){}const r=win.getBoundingClientRect();dragW={x:e.clientX-r.left,y:e.clientY-r.top};tb.classList.add('dragging')};
-tb.onpointermove=e=>{if(!dragW||maximized||minimized)return;win.style.position='fixed';win.style.left=(e.clientX-dragW.x)+'px';win.style.top=(e.clientY-dragW.y)+'px';win.style.right='auto';win.style.bottom='auto';win.style.width=win.offsetWidth+'px';win.style.height=win.offsetHeight+'px'};
+tb.onpointerdown=e=>{if(e.target.closest('.wb')||e.button!==0)return;e.preventDefault();try{tb.setPointerCapture(e.pointerId)}catch(_){}const r=win.getBoundingClientRect();dragW={x:e.clientX-r.left,y:e.clientY-r.top};tb.classList.add('dragging')};
+tb.onpointermove=e=>{if(!dragW||maximized||minimized)return;const w=win.offsetWidth,h=win.offsetHeight;const left=Math.max(0,Math.min(innerWidth-w,e.clientX-dragW.x));const top=Math.max(0,Math.min(innerHeight-48,e.clientY-dragW.y));win.style.position='fixed';win.style.left=left+'px';win.style.top=top+'px';win.style.right='auto';win.style.bottom='auto';win.style.width=w+'px';win.style.height=h+'px'};
 tb.onpointerup=tb.onpointercancel=()=>{dragW=null;tb.classList.remove('dragging')};
 $('#mn').onclick=e=>{e.stopPropagation();if(minimized)return;minimized=true;win.style.transform='translateY(110%)';const tab=document.createElement('div');tab.className='restore-tab';tab.textContent=name+' - Paint';tab.onclick=()=>{minimized=false;win.style.transform='';tab.remove()};document.body.appendChild(tab)};
 $('#mx').onclick=e=>{e.stopPropagation();if(minimized)return;if(!maximized){prevRect={left:win.style.left,top:win.style.top,width:win.style.width,height:win.style.height,pos:win.style.position};win.style.position='fixed';win.style.inset='0';win.style.width='100%';win.style.height='100%';win.style.borderWidth='0';maximized=true}else{Object.assign(win.style,{position:prevRect.pos||'',left:prevRect.left||'',top:prevRect.top||'',width:prevRect.width||'',height:prevRect.height||'',inset:'',borderWidth:''});maximized=false}}})();
