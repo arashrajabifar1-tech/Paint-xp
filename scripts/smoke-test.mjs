@@ -10,6 +10,9 @@ blocks.forEach((code, i) => new vm.Script(code, { filename: 'inline-script-' + (
 for (const marker of ['id="cv"', 'id="tools"', 'id="pg"', 'id="fi"']) {
   if (!html.includes(marker)) throw new Error('Missing app element: ' + marker);
 }
+if (!html.includes('function loadImg(file, asPaste=false)')) throw new Error('Image import decoder is missing');
+if (!html.includes("$('#fi').addEventListener('change'")) throw new Error('File picker change handler is missing');
+if (!html.includes("tb.onpointerdown=e=>{if(e.target.closest('.wb')||e.button!==0)return")) throw new Error('Touch-capable title-bar drag handler is missing');
 if (!html.includes("cap.registerPlugin('ImageSaver')")) throw new Error('Capacitor ImageSaver plugin is not registered in JavaScript');
 if (!html.includes("cap.registerPlugin('AppControl')")) throw new Error('Capacitor AppControl plugin is not registered in JavaScript');
 if (!html.includes('async function saveFile') || !html.includes('await deliver(blob,nm,type)')) throw new Error('Save completion is not awaited before marking the file saved');
