@@ -1,0 +1,63 @@
+name: Import Paint XP AI Kit
+
+on:
+  push:
+    branches:
+      - paint-xp-ai-v0-11-0
+    paths:
+      - 'ai-lab/incoming/Paint_XP_AI_Kit_Clean.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-kit:
+    if: github.ref == 'refs/heads/paint-xp-ai-v0-11-0'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated AI branch
+        uses: actions/checkout@v4
+        with:
+          ref: paint-xp-ai-v0-11-0
+          persist-credentials: true
+
+      - name: Validate and extract kit
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="ai-lab/incoming/Paint_XP_AI_Kit_Clean.zip"
+          test -s "$ZIP"
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import shutil
+          zpath = Path("ai-lab/incoming/Paint_XP_AI_Kit_Clean.zip")
+          dest = Path("ai-lab").resolve()
+          with ZipFile(zpath) as z:
+              for item in z.infolist():
+                  p = Path(item.filename)
+                  if p.is_absolute() or ".." in p.parts:
+                      raise SystemExit(f"Unsafe archive path: {item.filename}")
+              z.extractall(dest)
+          (Path("ai-lab/incoming/.keep")).unlink(missing_ok=True)
+          zpath.unlink()
+          try:
+              Path("ai-lab/incoming").rmdir()
+          except OSError:
+              pass
+          PY
+
+      - name: Commit extracted files to the AI branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ai-lab
+          if git diff --cached --quiet; then
+            echo "No extracted changes."
+            exit 0
+          fi
+          git commit -m "build: import Paint XP AI Studio v0.11.0"
+          git push origin paint-xp-ai-v0-11-0
