@@ -10,10 +10,10 @@
     "android:sync": "npm run build:web && npx cap sync android && node scripts/prepare-android-native.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "8.6.2",
-    "@capacitor/core": "8.6.2"
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.2"
+    "@capacitor/cli": "9.1.1"
   }
 }
