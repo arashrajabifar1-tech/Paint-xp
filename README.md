@@ -64,10 +64,11 @@ A debug-signed APK is intended for testing, not as a Play Store production-signe
 
 The Layers panel is currently a UI prototype; true independent multi-layer compositing is not implemented yet. Do not describe multi-layer editing as a completed feature until it has its own data model, compositing engine and regression tests.
 
-## License and reuse
+## License and attribution
 
-No repository license is currently declared. Public visibility does not grant permission to reuse or redistribute the source, icons or other assets. A license should be added only after the project owner chooses the intended reuse terms.
+Original source code and documentation covered by this repository's license are released under **Apache License 2.0**. Commercial use, modification and redistribution are permitted under its terms. Preserve the copyright and attribution notices in `NOTICE` as required by the license.
 
+This license does **not** automatically cover third-party libraries, fonts, artwork, icons, music, sound effects, binaries, or trademarks. Their respective rights and licenses remain in force. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and [NOTICE](NOTICE). The Tizandish name and logo are not licensed for unrestricted use.
 ## فارسی
 
 **XP Paint** یک برنامه نقاشی سبک با ظاهر کلاسیک Windows XP Paint است که هم در مرورگر اجرا می‌شود و هم مسیر ساخت APK اندروید دارد.
