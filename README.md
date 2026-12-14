@@ -66,7 +66,7 @@ The Layers panel is currently a UI prototype; true independent multi-layer compo
 
 ## License and reuse
 
-No repository license is currently declared. Public visibility does not grant permission to reuse or redistribute the source, icons or other assets. A license should be added only after the project owner chooses the intended reuse terms.
+Original source code and owner-authored documentation in this repository are licensed under the scoped MIT terms in [LICENSE](LICENSE). This does **not** license third-party libraries, frameworks, trademarks, brand names, logos, fonts, artwork, icons, audio, video, models, datasets, proprietary drivers, game assets or other materials owned by someone else; those retain their own license or permission terms. See the scope notice in LICENSE before reuse.
 
 ## فارسی
 
